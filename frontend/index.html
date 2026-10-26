@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LazyFlow AI — Local AI Productivity Workspace</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <!-- Feather Icons for vector iconography -->
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+  <!-- Marked.js for markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="icon-btn" id="btn-sidebar-toggle" title="Toggle Navigation Sidebar" aria-label="Toggle Sidebar">
+        <i data-feather="menu"></i>
+      </button>
+
+      <a href="#" class="brand-wrapper" id="brand-link">
+        <div class="brand-icon">
+          <i data-feather="cpu"></i>
+        </div>
+        <span class="brand-title">LazyFlow AI</span>
+        <span class="brand-version">v1.0 Local</span>
+      </a>
+    </div>
+
+    <div class="header-right">
+      <!-- Local AI Connection Telemetry -->
+      <div class="telemetry-pill" id="ollama-telemetry-pill" title="Ollama & Gemma 3 Connection Status">
+        <span class="status-dot" id="ollama-status-dot"></span>
+        <span id="ollama-telemetry-text">Ollama: Connecting...</span>
+      </div>
+
+      <!-- Model Selector -->
+      <select id="model-selector" class="input-field" style="width: auto; padding: 0.25rem 0.65rem; font-size: 0.78rem; font-family: var(--font-mono);" title="Active Local Model">
+        <option value="gemma3:1b">gemma3:1b (Fast, GPU)</option>
+        <option value="gemma3:latest">gemma3:latest (Deep Reasoning)</option>
+      </select>
+
+      <!-- Theme Switcher Button -->
+      <button class="icon-btn" id="btn-theme-toggle" title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+        <i data-feather="sun" id="theme-icon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- App Layout -->
+  <div class="app-layout">
+
+    <!-- Collapsible Sidebar -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-scroll">
+
+        <!-- Section 1: Workspace -->
+        <div class="nav-section-title">Workspace</div>
+        <div class="nav-group">
+          <a class="nav-link active" data-tab="tab-dashboard" title="Dashboard Overview">
+            <i data-feather="activity"></i>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-link" data-tab="tab-organizer" title="Safe File Organizer">
+            <i data-feather="folder"></i>
+            <span>File Organizer</span>
+          </a>
+          <a class="nav-link" data-tab="tab-renamer" title="Smart File Renamer">
+            <i data-feather="tag"></i>
+            <span>Smart Renamer</span>
+          </a>
+        </div>
+
+        <!-- Section 2: AI & Document Intelligence -->
+        <div class="nav-section-title">AI & Documents</div>
+        <div class="nav-group">
+          <a class="nav-link" data-tab="tab-pdf" title="PDF Document Intelligence">
+            <i data-feather="file-text"></i>
+            <span>PDF Intelligence</span>
+          </a>
+          <a class="nav-link" data-tab="tab-pdf-chat" title="Interactive Chat with PDF">
+            <i data-feather="message-circle"></i>
+            <span>Chat With PDF</span>
+          </a>
+          <a class="nav-link" data-tab="tab-chat" title="Local Gemma 3 Assistant">
+            <i data-feather="cpu"></i>
+            <span>Local Assistant</span>
+          </a>
+        </div>
+
+        <!-- Section 3: Productivity -->
+        <div class="nav-section-title">Productivity</div>
+        <div class="nav-group">
+          <a class="nav-link" data-tab="tab-tasks" title="Task & Deadline Manager">
+            <i data-feather="check-square"></i>
+            <span>Task Manager</span>
+          </a>
+          <a class="nav-link" data-tab="tab-meetings" title="Meeting Notes Intelligence">
+            <i data-feather="clipboard"></i>
+            <span>Meeting Notes</span>
+          </a>
+        </div>
+
+        <!-- Section 4: Platform & Automation -->
+        <div class="nav-section-title">Platform</div>
+        <div class="nav-group">
+          <a class="nav-link" data-tab="tab-search" title="Semantic File Search">
+            <i data-feather="search"></i>
+            <span>Semantic Search</span>
+          </a>
+          <a class="nav-link" data-tab="tab-rules" title="Automation Rules Engine">
+            <i data-feather="zap"></i>
+            <span>Automation Rules</span>
+          </a>
+          <a class="nav-link" data-tab="tab-analytics" title="Productivity Analytics">
+            <i data-feather="bar-chart-2"></i>
+            <span>Analytics</span>
+          </a>
+          <a class="nav-link" data-tab="tab-settings" title="Settings & Diagnostics">
+            <i data-feather="settings"></i>
+            <span>Settings</span>
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Sidebar Bottom Privacy Lock -->
+      <div class="sidebar-bottom">
+        <div class="privacy-badge" title="Zero cloud calls. Deletion disabled.">
+          <i data-feather="shield" style="width: 14px; height: 14px;"></i>
+          <span>100% On-Device Safe</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspaces -->
+    <main class="app-content">
+
+      <!-- ==============================================
+           TAB 0: DASHBOARD (LINEAR / RAYCAST STYLE)
+           ============================================== -->
+      <section id="tab-dashboard" class="tab-pane active">
+
+        <!-- Spotlight Command Center Banner -->
+        <div class="command-spotlight">
+          <div class="spotlight-top">
+            <div>
+              <div class="spotlight-greeting">
+                <span>Welcome back to LazyFlow AI</span>
+                <span class="badge priority-low">Gemma 3 Active</span>
+              </div>
+              <div class="spotlight-sub">Your private, on-device intelligence hub for files, tasks, and document synthesis.</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="switchTab('tab-organizer')">
+              <i data-feather="plus"></i> New File Task
+            </button>
+          </div>
+
+          <!-- Natural Action Prompt Bar -->
+          <div class="spotlight-input-bar">
+            <i data-feather="terminal" style="color: var(--accent-cyan); width: 16px; height: 16px;"></i>
+            <input type="text" id="dash-quick-input" placeholder="Type a command or jump into any tool... (e.g. 'Organize downloads' or 'Summarize roadmap')" />
+            <button class="btn btn-primary btn-sm" id="btn-dash-quick-run">Run ↵</button>
+          </div>
+
+          <!-- Quick Fill Chips -->
+          <div class="spotlight-chips">
+            <span style="font-size: 0.75rem; color: var(--text-muted); align-self: center;">Quick suggestions:</span>
+            <button class="chip-btn" onclick="fillDashPrompt('Organize messy downloads folder')">📁 Organize sample folder</button>
+            <button class="chip-btn" onclick="fillDashPrompt('Summarize project roadmap PDF')">📄 Summarize roadmap PDF</button>
+            <button class="chip-btn" onclick="fillDashPrompt('Extract deadlines from meeting notes')">⏱️ Extract meeting deadlines</button>
+            <button class="chip-btn" onclick="fillDashPrompt('Standardize messy filenames')">🏷️ Clean messy filenames</button>
+          </div>
+        </div>
+
+        <!-- Condensed Telemetry Strip -->
+        <div class="telemetry-strip">
+          <div class="telemetry-metric">
+            <div>
+              <div class="metric-meta">Files Organized</div>
+              <div class="metric-val" id="dash-files-val">0</div>
+            </div>
+            <i data-feather="folder" style="color: var(--accent-cyan);"></i>
+          </div>
+
+          <div class="telemetry-metric">
+            <div>
+              <div class="metric-meta">Tracked Tasks</div>
+              <div class="metric-val" id="dash-tasks-val">0</div>
+            </div>
+            <i data-feather="check-circle" style="color: var(--accent-emerald);"></i>
+          </div>
+
+          <div class="telemetry-metric">
+            <div>
+              <div class="metric-meta">Inference Engine</div>
+              <div class="metric-val" style="font-size: 1.1rem;" id="dash-engine-val">Gemma 3 (1B)</div>
+            </div>
+            <i data-feather="cpu" style="color: var(--accent-indigo);"></i>
+          </div>
+
+          <div class="telemetry-metric">
+            <div>
+              <div class="metric-meta">Privacy Security</div>
+              <div class="metric-val" style="font-size: 1.1rem; color: var(--accent-emerald);">100% Offline</div>
+            </div>
+            <i data-feather="shield-check" style="color: var(--accent-emerald);"></i>
+          </div>
+        </div>
+
+        <!-- Asymmetric Dashboard Grid -->
+        <div class="dashboard-workspace-grid">
+
+          <!-- Left Column: Quick Launch Stations & Weekly Trend Chart -->
+          <div>
+            <!-- Quick Launch Stations -->
+            <div class="section-shell">
+              <div class="section-shell-header">
+                <div class="section-shell-title">
+                  <i data-feather="grid" style="color: var(--accent-cyan);"></i>
+                  Workspace Stations
+                </div>
+                <span style="font-size: 0.74rem; color: var(--text-muted);">Direct Access</span>
+              </div>
+              <div class="section-shell-body">
+                <div class="stations-grid">
+                  <div class="station-item" onclick="switchTab('tab-organizer')">
+                    <div class="station-item-header">
+                      <i data-feather="folder" style="color: var(--accent-cyan);"></i>
+                      <span>File Organizer</span>
+                    </div>
+                    <div class="station-item-desc">Triage cluttered directories into safe category subfolders with conflict protection.</div>
+                  </div>
+
+                  <div class="station-item" onclick="switchTab('tab-pdf')">
+                    <div class="station-item-header">
+                      <i data-feather="file-text" style="color: var(--accent-blue);"></i>
+                      <span>PDF Digest</span>
+                    </div>
+                    <div class="station-item-desc">Extract key insights, action points, and query documents locally via Gemma 3.</div>
+                  </div>
+
+                  <div class="station-item" onclick="switchTab('tab-meetings')">
+                    <div class="station-item-header">
+                      <i data-feather="clipboard" style="color: var(--accent-indigo);"></i>
+                      <span>Meeting Intelligence</span>
+                    </div>
+                    <div class="station-item-desc">Transform raw transcripts into executive summaries, decisions, and task lists.</div>
+                  </div>
+
+                  <div class="station-item" onclick="switchTab('tab-renamer')">
+                    <div class="station-item-header">
+                      <i data-feather="tag" style="color: var(--accent-purple);"></i>
+                      <span>Smart Renamer</span>
+                    </div>
+                    <div class="station-item-desc">Standardize chaotic names and receive AI folder architecture proposals.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Productivity Activity Trend (Real Data Chart) -->
+            <div class="section-shell">
+              <div class="section-shell-header">
+                <div class="section-shell-title">
+                  <i data-feather="trending-up" style="color: var(--accent-emerald);"></i>
+                  Operation Velocity & Trends
+                </div>
+                <span style="font-size: 0.74rem; color: var(--text-muted); font-family: var(--font-mono);">Real Saved Operations</span>
+              </div>
+              <div class="section-shell-body">
+                <div class="chart-container" id="dash-chart-container">
+                  <div class="chart-bar-col"><div class="chart-bar-fill" style="height: 25%;"></div><div class="chart-bar-label">Mon</div></div>
+                  <div class="chart-bar-col"><div class="chart-bar-fill" style="height: 40%;"></div><div class="chart-bar-label">Tue</div></div>
+                  <div class="chart-bar-col"><div class="chart-bar-fill" style="height: 60%;"></div><div class="chart-bar-label">Wed</div></div>
+                  <div class="chart-bar-col"><div class="chart-bar-fill" style="height: 35%;"></div><div class="chart-bar-label">Thu</div></div>
+                  <div class="chart-bar-col"><div class="chart-bar-fill" style="height: 80%;"></div><div class="chart-bar-label">Fri</div></div>
+                  <div class="chart-bar-col"><div class="chart-bar-fill" style="height: 50%;"></div><div class="chart-bar-label">Sat</div></div>
+                  <div class="chart-bar-col"><div class="chart-bar-fill" style="height: 90%; background: var(--accent-cyan);"></div><div class="chart-bar-label">Today</div></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 0.65rem; font-size: 0.76rem; color: var(--text-secondary);">
+                  <span>✓ 100% On-device file triage</span>
+                  <span id="dash-chart-total-meta">7 operations logged this session</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Recent Activity Timeline & Local Telemetry -->
+          <div>
+            <!-- Timeline Stream -->
+            <div class="section-shell">
+              <div class="section-shell-header">
+                <div class="section-shell-title">
+                  <i data-feather="clock" style="color: var(--accent-cyan);"></i>
+                  Audit & Activity Stream
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="loadDashboardStats()">Refresh</button>
+              </div>
+              <div class="section-shell-body">
+                <div class="timeline-list" id="dashboard-activity-timeline">
+                  <div class="timeline-node">
+                    <div class="node-bullet system"></div>
+                    <div class="node-content">
+                      <div class="node-title">System Initialized</div>
+                      <div class="node-desc">LazyFlow AI connected to local Gemma 3 on 127.0.0.1:11434.</div>
+                      <div class="node-time">Ready</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Local Telemetry & Hardware Card -->
+            <div class="section-shell">
+              <div class="section-shell-header">
+                <div class="section-shell-title">
+                  <i data-feather="cpu" style="color: var(--accent-indigo);"></i>
+                  Local AI Telemetry
+                </div>
+              </div>
+              <div class="section-shell-body" style="font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.65rem;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-secondary);">Runner</span>
+                  <span style="font-family: var(--font-mono); font-weight: 600;">Ollama / llamacpp</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-secondary);">Acceleration</span>
+                  <span class="badge priority-low">100% GPU VRAM</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.4rem;">
+                  <span style="color: var(--text-secondary);">Deletion Lock</span>
+                  <span class="badge priority-low">Active (Safe)</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: var(--text-secondary);">Storage Location</span>
+                  <span style="font-family: var(--font-mono); font-size: 0.74rem;">C:\lazyflow-ai</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 1: FILE ORGANIZER (DUAL-PANE WORKBENCH)
+           ============================================== -->
+      <section id="tab-organizer" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="folder" style="color: var(--accent-cyan);"></i>
+              File Triage & Organizer
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Scan any directory, inspect conflict resolution previews, and safely sort files.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-load-sample-folder">
+            <i data-feather="play-circle"></i> Try Sample Messy Folder
+          </button>
+        </div>
+
+        <div class="organizer-workbench">
+          <!-- Left Control Panel -->
+          <div class="section-shell">
+            <div class="section-shell-header">
+              <span class="section-shell-title"><i data-feather="filter"></i> Scan Settings</span>
+            </div>
+            <div class="section-shell-body">
+              <label style="font-size: 0.78rem; color: var(--text-secondary); display: block; margin-bottom: 0.35rem;">Folder Path:</label>
+              <input type="text" id="organizer-path-input" class="input-field" placeholder="e.g. C:\lazyflow-ai\sample_data\sample_messy_folder" style="margin-bottom: 0.75rem;" />
+
+              <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <button class="btn btn-secondary" id="btn-scan-folder" style="width: 100%;">
+                  <i data-feather="search"></i> Scan Directory
+                </button>
+                <button class="btn btn-primary" id="btn-preview-organize" style="width: 100%;">
+                  <i data-feather="eye"></i> Generate Move Preview
+                </button>
+              </div>
+
+              <!-- Category breakdown filter pills -->
+              <div style="margin-top: 1.25rem;">
+                <div style="font-size: 0.74rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem;">Category Breakdown</div>
+                <div class="category-filter-list" id="organizer-cat-list">
+                  <div class="cat-filter-btn active"><span>All Files</span><span id="cat-count-all">0</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right File Preview & Movement Plan -->
+          <div class="section-shell">
+            <div class="section-shell-header">
+              <div class="section-shell-title">
+                <i data-feather="list"></i> Proposed Movement Plan
+              </div>
+              <button class="btn btn-success btn-sm" id="btn-open-organize-modal" style="display: none;">
+                <i data-feather="check"></i> Approve & Execute (<span id="preview-moves-count">0</span> moves)
+              </button>
+            </div>
+            <div class="section-shell-body" style="padding: 0;">
+              <!-- Skeletons -->
+              <div id="organizer-skeleton" style="display: none; padding: 1rem;">
+                <div class="skeleton-box"></div>
+                <div class="skeleton-box"></div>
+              </div>
+
+              <!-- Empty State -->
+              <div id="organizer-empty-state" style="padding: 3rem 1.5rem; text-align: center; color: var(--text-secondary);">
+                <i data-feather="folder" style="width: 44px; height: 44px; color: var(--text-muted); margin-bottom: 0.75rem;"></i>
+                <div style="font-weight: 600; font-size: 0.95rem; color: var(--text-main);">No Folder Scanned Yet</div>
+                <div style="font-size: 0.8rem; max-width: 360px; margin: 0.35rem auto 1rem auto;">Enter a folder path or click "Try Sample Messy Folder" to preview safe categorization.</div>
+              </div>
+
+              <!-- Table -->
+              <div class="diff-table-container" id="organizer-preview-container" style="display: none; border: none; border-radius: 0;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>File Name</th>
+                      <th>Category</th>
+                      <th>Current Path</th>
+                      <th>Proposed Destination</th>
+                      <th>Safety Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="organizer-preview-tbody"></tbody>
+                </table>
+              </div>
+
+              <!-- Audit Container -->
+              <div id="organizer-audit-container" style="display: none; padding: 1rem; border-top: 1px solid var(--border-subtle); background: var(--bg-surface-elevated);">
+                <div style="font-weight: 600; color: var(--accent-emerald); font-size: 0.84rem; margin-bottom: 0.35rem;">✓ Execution Audit Trail:</div>
+                <div id="organizer-audit-list" style="font-size: 0.78rem; color: var(--text-secondary);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 2: PDF DOCUMENT INTELLIGENCE
+           ============================================== -->
+      <section id="tab-pdf" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="file-text" style="color: var(--accent-blue);"></i>
+              PDF Document Intelligence
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Local text extraction, executive summarization, and key fact synthesis with Gemma 3.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-load-sample-pdf">
+            <i data-feather="file"></i> Try Sample Roadmap PDF
+          </button>
+        </div>
+
+        <div class="pdf-workspace">
+          <!-- Left Upload & Metadata Pane -->
+          <div>
+            <div class="section-shell">
+              <div class="section-shell-header">
+                <span class="section-shell-title"><i data-feather="upload-cloud"></i> Upload Document</span>
+              </div>
+              <div class="section-shell-body">
+                <div class="dropzone-box" id="pdf-dropzone">
+                  <i data-feather="file-text" style="width: 38px; height: 38px; color: var(--accent-cyan); margin-bottom: 0.5rem;"></i>
+                  <div style="font-size: 0.9rem; font-weight: 600;">Drop PDF file here</div>
+                  <div style="font-size: 0.76rem; color: var(--text-secondary); margin: 0.25rem 0 0.85rem 0;">or browse local file</div>
+                  <input type="file" id="pdf-file-input" accept=".pdf" style="display: none;" />
+                  <button class="btn btn-secondary btn-sm" onclick="document.getElementById('pdf-file-input').click()">Browse PDF</button>
+                </div>
+
+                <div id="pdf-selected-status" style="display: none; margin-top: 1rem; flex-direction: column; gap: 0.65rem;">
+                  <div class="document-meta-box">
+                    <div><strong>File:</strong> <span id="pdf-selected-name">-</span></div>
+                    <div><strong>Processing:</strong> <span class="badge priority-low">100% On-Device</span></div>
+                  </div>
+                  <button class="btn btn-primary" id="btn-summarize-pdf" style="width: 100%;">
+                    <i data-feather="zap"></i> <span id="pdf-btn-label">Generate AI Summary</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Executive Summary Pane -->
+          <div class="section-shell">
+            <div class="section-shell-header">
+              <div class="section-shell-title">
+                <i data-feather="book-open"></i> Document Digest
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-secondary btn-sm" id="btn-copy-pdf-summary" style="display: none;">
+                  <i data-feather="copy"></i> Copy Markdown
+                </button>
+              </div>
+            </div>
+            <div class="section-shell-body">
+              <div id="pdf-skeleton" style="display: none;">
+                <div class="skeleton-box"></div>
+                <div class="skeleton-box" style="height: 140px;"></div>
+              </div>
+
+              <div id="pdf-empty-state" style="padding: 3rem 1.5rem; text-align: center; color: var(--text-secondary);">
+                <i data-feather="file-text" style="width: 44px; height: 44px; color: var(--text-muted); margin-bottom: 0.75rem;"></i>
+                <div style="font-weight: 600; font-size: 0.95rem; color: var(--text-main);">No Document Loaded</div>
+                <div style="font-size: 0.8rem; margin-top: 0.35rem;">Upload a PDF or click "Try Sample Roadmap PDF" to generate an executive digest.</div>
+              </div>
+
+              <div id="pdf-result-panel" style="display: none;">
+                <div id="pdf-meta-info" style="font-size: 0.76rem; color: var(--text-muted); font-family: var(--font-mono); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle);"></div>
+                <div id="pdf-summary-markdown" class="markdown-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 3: CHAT WITH PDF (SPLIT INTERFACE)
+           ============================================== -->
+      <section id="tab-pdf-chat" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="message-circle" style="color: var(--accent-cyan);"></i>
+              Interactive Chat With PDF
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Ask questions strictly cited against retrieved document passages with page citations.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="switchTab('tab-pdf')">
+            <i data-feather="file-plus"></i> Load / Change PDF
+          </button>
+        </div>
+
+        <div class="pdf-chat-layout">
+          <!-- Left Document Passages Panel -->
+          <div class="document-passages-panel">
+            <div style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.4rem;">
+              <i data-feather="bookmark" style="width: 14px; height: 14px;"></i> Document Passages
+            </div>
+            <div id="pdf-context-snippets" style="display: flex; flex-direction: column; gap: 0.65rem;">
+              <div class="passage-card">
+                <div class="passage-page-tag">Page 1 • Context Overview</div>
+                <div style="color: var(--text-secondary);">LazyFlow AI roadmap excerpts loaded. Ask any question to retrieve relevant passages.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Conversation Thread -->
+          <div class="chat-workspace">
+            <div class="chat-history" id="pdf-chat-history">
+              <div class="chat-bubble assistant">
+                📄 Ask me anything about the loaded document! I will retrieve relevant passages and answer with citations.
+              </div>
+            </div>
+            <!-- Quick Questions -->
+            <div style="display: flex; gap: 0.45rem; padding: 0.45rem 0.85rem; background: var(--bg-surface-elevated); border-top: 1px solid var(--border-subtle); overflow-x: auto;">
+              <button class="chip-btn" onclick="setPdfQuestion('What are the key deadlines and milestones?')">Key deadlines?</button>
+              <button class="chip-btn" onclick="setPdfQuestion('What is the main objective of this document?')">Main objective?</button>
+              <button class="chip-btn" onclick="setPdfQuestion('Who are the assigned owners or teams?')">Assigned owners?</button>
+            </div>
+            <div class="chat-prompt-bar">
+              <input type="text" id="pdf-qa-input" class="input-field" placeholder="Ask a question about the document..." />
+              <button class="btn btn-primary" id="btn-ask-pdf">
+                <i data-feather="send"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 4: TASK & DEADLINE MANAGER (KANBAN / LIST)
+           ============================================== -->
+      <section id="tab-tasks" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="check-square" style="color: var(--accent-indigo);"></i>
+              AI Task & Deadline Board
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Manage deadlines, filter by urgency, and extract action items from freeform text.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" id="btn-copy-tasks-md"><i data-feather="copy"></i> Copy Markdown</button>
+            <button class="btn btn-secondary btn-sm" id="btn-export-tasks-csv"><i data-feather="download"></i> Export CSV</button>
+          </div>
+        </div>
+
+        <!-- Task Extraction Card -->
+        <div class="section-shell" style="margin-bottom: 1.25rem;">
+          <div class="section-shell-header">
+            <span class="section-shell-title"><i data-feather="zap"></i> Extract Action Items from Text</span>
+            <button class="btn btn-secondary btn-sm" id="btn-load-sample-notes">Load Sample Notes</button>
+          </div>
+          <div class="section-shell-body">
+            <textarea id="task-text-input" rows="3" class="input-field" style="resize: vertical; margin-bottom: 0.75rem;" placeholder="Paste raw notes, emails, or action items..."></textarea>
+            <div style="display: flex; justify-content: flex-end;">
+              <button class="btn btn-primary btn-sm" id="btn-extract-tasks">
+                <i data-feather="check"></i> <span id="tasks-btn-label">Extract Tasks</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div class="task-filters-row">
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="text" id="task-search-input" class="input-field" placeholder="Filter tasks..." style="width: 220px; font-size: 0.8rem;" />
+            <select id="task-filter-select" class="input-field" style="width: auto; font-size: 0.8rem;">
+              <option value="all">All Priorities</option>
+              <option value="high">High Priority</option>
+              <option value="medium">Medium Priority</option>
+              <option value="low">Low Priority</option>
+            </select>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--text-muted);" id="task-summary-text">0 tasks tracked</span>
+        </div>
+
+        <!-- Task List Area -->
+        <div class="section-shell">
+          <div class="section-shell-body" style="padding: 0.75rem;">
+            <div id="tasks-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+              <div style="padding: 2rem; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
+                No tasks extracted yet. Paste meeting notes above or click "Load Sample Notes".
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 5: MEETING NOTES INTELLIGENCE
+           ============================================== -->
+      <section id="tab-meetings" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="clipboard" style="color: var(--accent-indigo);"></i>
+              Meeting Notes Intelligence
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Synthesize meeting notes into executive summaries, decisions, deadlines, and open questions.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-load-sample-meeting">
+            <i data-feather="play"></i> Try Sample Sprint Notes
+          </button>
+        </div>
+
+        <div class="meeting-notes-grid">
+          <!-- Left Notes Input -->
+          <div class="section-shell">
+            <div class="section-shell-header">
+              <span class="section-shell-title"><i data-feather="edit-3"></i> Raw Meeting Transcript / Notes</span>
+              <button class="btn btn-primary btn-sm" id="btn-analyze-meeting">
+                <i data-feather="zap"></i> Synthesize Notes
+              </button>
+            </div>
+            <div class="section-shell-body">
+              <textarea id="meeting-raw-input" class="notes-editor-area" placeholder="Paste notes here..."></textarea>
+            </div>
+          </div>
+
+          <!-- Right Structured Output -->
+          <div class="section-shell">
+            <div class="section-shell-header">
+              <span class="section-shell-title"><i data-feather="check-circle"></i> Structured Executive Digest</span>
+              <button class="btn btn-secondary btn-sm" id="btn-push-meeting-tasks">
+                <i data-feather="plus"></i> Push to Task Board
+              </button>
+            </div>
+            <div class="section-shell-body" id="meeting-output-panel">
+              <div id="meeting-empty-state" style="padding: 3rem 1.5rem; text-align: center; color: var(--text-secondary);">
+                <i data-feather="clipboard" style="width: 44px; height: 44px; color: var(--text-muted); margin-bottom: 0.75rem;"></i>
+                <div style="font-weight: 600; font-size: 0.95rem; color: var(--text-main);">No Meeting Notes Analyzed</div>
+                <div style="font-size: 0.8rem; margin-top: 0.35rem;">Paste notes on the left and click "Synthesize Notes".</div>
+              </div>
+
+              <div id="meeting-content-view" style="display: none; display: flex; flex-direction: column; gap: 1rem;">
+                <div>
+                  <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--accent-cyan); letter-spacing: 0.05em; margin-bottom: 0.25rem;">📌 Executive Summary</div>
+                  <div id="meeting-summary-text" style="font-size: 0.85rem; line-height: 1.5; color: var(--text-main);"></div>
+                </div>
+
+                <div>
+                  <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--accent-emerald); letter-spacing: 0.05em; margin-bottom: 0.25rem;">✓ Key Decisions Made</div>
+                  <div id="meeting-decisions-list" style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.35rem;"></div>
+                </div>
+
+                <div>
+                  <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--accent-indigo); letter-spacing: 0.05em; margin-bottom: 0.25rem;">⚡ Action Items & Deadlines</div>
+                  <div id="meeting-actions-list" style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.35rem;"></div>
+                </div>
+
+                <div>
+                  <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--accent-amber); letter-spacing: 0.05em; margin-bottom: 0.25rem;">❓ Unresolved Questions</div>
+                  <div id="meeting-questions-list" style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.35rem;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 6: SMART FILE RENAMER & STRUCTURER
+           ============================================== -->
+      <section id="tab-renamer" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="tag" style="color: var(--accent-purple);"></i>
+              Smart File Renamer & Structurer
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Eliminate messy filenames, strip redundant duplicate tags, and inspect visual diffs.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-renamer-sample-folder">
+            <i data-feather="folder"></i> Try Sample Messy Folder
+          </button>
+        </div>
+
+        <div class="section-shell" style="margin-bottom: 1.25rem;">
+          <div class="section-shell-body">
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="renamer-path-input" class="input-field" placeholder="Enter folder path to analyze..." style="flex: 1; min-width: 260px;" />
+              <select id="renamer-convention-select" class="input-field" style="width: auto;">
+                <option value="snake_case">snake_case (clean_name.ext)</option>
+                <option value="kebab_case">kebab-case (clean-name.ext)</option>
+                <option value="date_prefixed">Date-Prefixed (YYYY-MM-DD_name.ext)</option>
+                <option value="title_case">Title_Case (Clean_Name.ext)</option>
+              </select>
+              <button class="btn btn-primary" id="btn-analyze-renamer">
+                <i data-feather="search"></i> <span id="renamer-btn-label">Analyze & Preview</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Structure Recommendation Banner -->
+        <div id="renamer-ai-card" class="section-shell" style="display: none; margin-bottom: 1.25rem; border-color: rgba(168, 85, 247, 0.3);">
+          <div class="section-shell-header" style="background: rgba(168, 85, 247, 0.08);">
+            <span class="section-shell-title" style="color: var(--accent-purple);">
+              <i data-feather="compass"></i> Gemma 3 Folder Architecture Recommendation
+            </span>
+          </div>
+          <div class="section-shell-body">
+            <div id="renamer-ai-recommendation" class="markdown-body"></div>
+          </div>
+        </div>
+
+        <!-- Diff Table Container -->
+        <div class="section-shell" id="renamer-table-container" style="display: none;">
+          <div class="section-shell-header">
+            <div class="section-shell-title"><i data-feather="git-commit"></i> Filename Normalization Diff</div>
+            <button class="btn btn-success btn-sm" id="btn-open-renamer-modal">
+              <i data-feather="check"></i> Apply Selected Renames (<span id="renamer-checked-count">0</span>)
+            </button>
+          </div>
+          <div class="section-shell-body" style="padding: 0;">
+            <div class="diff-table-container" style="border: none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 36px;"><input type="checkbox" id="renamer-check-all" checked /></th>
+                    <th>Current Filename</th>
+                    <th>Proposed Clean Name</th>
+                    <th>Diff Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="renamer-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 7: SEMANTIC & LOCAL FILE SEARCH
+           ============================================== -->
+      <section id="tab-search" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="search" style="color: var(--accent-cyan);"></i>
+              Semantic & Keyword File Search
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Search natural-language queries across user-selected local documents with passage citations.</p>
+          </div>
+        </div>
+
+        <div class="section-shell" style="margin-bottom: 1.25rem;">
+          <div class="section-shell-body">
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="search-query-input" class="input-field" placeholder="Search keywords or concepts... (e.g. 'budget revenue roadmap deadline')" style="flex: 2; min-width: 240px;" />
+              <input type="text" id="search-folder-input" class="input-field" placeholder="Target folder..." style="flex: 1; min-width: 200px;" value="C:\lazyflow-ai\sample_data\sample_messy_folder" />
+              <button class="btn btn-primary" id="btn-run-search">
+                <i data-feather="search"></i> Search Files
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Results List -->
+        <div class="section-shell">
+          <div class="section-shell-header">
+            <span class="section-shell-title"><i data-feather="list"></i> Matching Results</span>
+            <span style="font-size: 0.74rem; color: var(--text-muted);" id="search-results-meta">0 results</span>
+          </div>
+          <div class="section-shell-body" style="padding: 0.75rem;">
+            <div id="search-results-list" style="display: flex; flex-direction: column; gap: 0.65rem;">
+              <div style="padding: 2.5rem; text-align: center; color: var(--text-secondary); font-size: 0.85rem;">
+                Enter a query above to search local documents in the selected folder.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 8: AUTOMATION RULES ENGINE
+           ============================================== -->
+      <section id="tab-rules" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="zap" style="color: var(--accent-amber);"></i>
+              Automation Rules Engine
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Define deterministic file organization and naming rules without background risks.</p>
+          </div>
+        </div>
+
+        <div class="section-shell" style="margin-bottom: 1.25rem;">
+          <div class="section-shell-header">
+            <span class="section-shell-title"><i data-feather="plus"></i> Define New Rule</span>
+          </div>
+          <div class="section-shell-body">
+            <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="rule-name-input" class="input-field" placeholder="Rule Name (e.g. Route Invoices)" style="flex: 1;" />
+              <select id="rule-cond-type" class="input-field" style="width: auto;">
+                <option value="extension">If Extension is</option>
+                <option value="name_contains">If Name contains</option>
+              </select>
+              <input type="text" id="rule-cond-val" class="input-field" placeholder="Value (e.g. .pdf or invoice)" style="flex: 1;" />
+              <select id="rule-action-type" class="input-field" style="width: auto;">
+                <option value="suggest_folder">Suggest Folder</option>
+                <option value="suggest_naming">Suggest Naming</option>
+              </select>
+              <input type="text" id="rule-action-val" class="input-field" placeholder="Target (e.g. Finance/Invoices)" style="flex: 1;" />
+              <button class="btn btn-primary" id="btn-save-rule">Save Rule</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-shell">
+          <div class="section-shell-header">
+            <span class="section-shell-title"><i data-feather="sliders"></i> Active Rules</span>
+          </div>
+          <div class="section-shell-body" style="padding: 0;">
+            <div class="diff-table-container" style="border: none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rule Name</th>
+                    <th>Condition</th>
+                    <th>Suggested Action</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="rules-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 9: PRODUCTIVITY ANALYTICS
+           ============================================== -->
+      <section id="tab-analytics" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="bar-chart-2" style="color: var(--accent-emerald);"></i>
+              Productivity Analytics & Telemetry
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Real metrics derived from saved session operations and task completion records.</p>
+          </div>
+        </div>
+
+        <div class="telemetry-strip" style="margin-bottom: 1.5rem;">
+          <div class="telemetry-metric">
+            <div>
+              <div class="metric-meta">Task Completion Rate</div>
+              <div class="metric-val" id="analytics-task-rate">100%</div>
+            </div>
+            <i data-feather="check-circle" style="color: var(--accent-emerald);"></i>
+          </div>
+
+          <div class="telemetry-metric">
+            <div>
+              <div class="metric-meta">Total File Actions</div>
+              <div class="metric-val" id="analytics-total-ops">0</div>
+            </div>
+            <i data-feather="folder" style="color: var(--accent-cyan);"></i>
+          </div>
+
+          <div class="telemetry-metric">
+            <div>
+              <div class="metric-meta">Session Duration</div>
+              <div class="metric-val" style="font-size: 1.1rem;">Active</div>
+            </div>
+            <i data-feather="clock" style="color: var(--accent-indigo);"></i>
+          </div>
+        </div>
+
+        <div class="section-shell">
+          <div class="section-shell-header">
+            <span class="section-shell-title"><i data-feather="database"></i> Complete Operation Audit History</span>
+          </div>
+          <div class="section-shell-body" style="padding: 0;">
+            <div class="diff-table-container" style="border: none;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event ID</th>
+                    <th>Action</th>
+                    <th>Operation Detail</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 10: LOCAL AI ASSISTANT CHAT
+           ============================================== -->
+      <section id="tab-chat" class="tab-pane">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div>
+            <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i data-feather="cpu" style="color: var(--accent-cyan);"></i>
+              Local Gemma 3 Assistant
+            </h1>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">Full-bleed conversational workspace running 100% locally through Ollama.</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-clear-chat">
+            <i data-feather="trash-2"></i> Clear History
+          </button>
+        </div>
+
+        <div class="chat-workspace">
+          <div class="chat-history" id="chat-messages-box">
+            <div class="chat-bubble assistant">
+              👋 Hi! I am LazyFlow AI, running 100% locally on your machine with Google Gemma 3. How can I assist you with organizing files, drafting documents, or tracking deadlines today?
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 0.45rem; padding: 0.45rem 0.85rem; background: var(--bg-surface-elevated); border-top: 1px solid var(--border-subtle); overflow-x: auto;">
+            <button class="chip-btn" onclick="setChatPrompt('How should I structure folders for an open-source project?')">Project folder structure</button>
+            <button class="chip-btn" onclick="setChatPrompt('Draft a concise email to my team outlining this week\'s project deadlines.')">Draft deadline email</button>
+            <button class="chip-btn" onclick="setChatPrompt('Explain the difference between kebab-case and snake_case for file names.')">Naming best practices</button>
+          </div>
+
+          <div class="chat-prompt-bar">
+            <input type="text" id="chat-user-input" class="input-field" placeholder="Ask Gemma 3 anything..." />
+            <button class="btn btn-primary" id="btn-chat-send">
+              <i data-feather="send"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           TAB 11: SETTINGS & DIAGNOSTICS
+           ============================================== -->
+      <section id="tab-settings" class="tab-pane">
+        <div style="margin-bottom: 1.25rem;">
+          <h1 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-feather="settings" style="color: var(--accent-cyan);"></i>
+            Settings & System Diagnostics
+          </h1>
+          <p style="font-size: 0.82rem; color: var(--text-secondary);">Configure local preferences, inspect model parameters, and review verified safety guardrails.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
+          <div class="section-shell">
+            <div class="section-shell-header">
+              <span class="section-shell-title"><i data-feather="sliders"></i> Appearance & Model</span>
+            </div>
+            <div class="section-shell-body" style="display: flex; flex-direction: column; gap: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 600; font-size: 0.86rem;">Theme Mode</div>
+                  <div style="font-size: 0.76rem; color: var(--text-secondary);">Toggle between dark and light themes</div>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-settings-theme">Switch Theme</button>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 600; font-size: 0.86rem;">Selected Model</div>
+                  <div style="font-size: 0.76rem; color: var(--text-secondary);">Gemma 3 local variant</div>
+                </div>
+                <span class="badge badge-doc" id="settings-active-model">gemma3:1b</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-shell">
+            <div class="section-shell-header">
+              <span class="section-shell-title"><i data-feather="shield"></i> Verified Safety Guardrails</span>
+            </div>
+            <div class="section-shell-body" style="font-size: 0.82rem; display: flex; flex-direction: column; gap: 0.6rem;">
+              <div style="display: flex; justify-content: space-between; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border-subtle);">
+                <span>Automatic File Deletion</span>
+                <span class="badge priority-low">Hardcoded Blocked</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border-subtle);">
+                <span>Move & Rename Previews</span>
+                <span class="badge priority-low">Mandatory</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border-subtle);">
+                <span>Destination Overwrite</span>
+                <span class="badge priority-low">Auto-Collision Suffix</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span>External Cloud Calls</span>
+                <span class="badge priority-low">Zero (100% Local)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast Notifications Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Confirmation Modal for File Moves -->
+  <div class="modal-backdrop" id="organize-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span style="font-size: 1rem; font-weight: 700; color: var(--accent-emerald); display: flex; align-items: center; gap: 0.4rem;">
+          <i data-feather="shield"></i> Confirm Safe Organization
+        </span>
+        <button class="icon-btn" onclick="closeModal('organize-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; margin-bottom: 0.75rem;">
+          You are about to organize <strong id="modal-move-count" style="color: var(--accent-cyan);">0</strong> files into category subdirectories inside:
+        </p>
+        <div id="modal-folder-path" style="background: var(--bg-input); padding: 0.65rem; border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 0.8rem; margin-bottom: 0.85rem; word-break: break-all;"></div>
+        <div style="background: var(--accent-emerald-subtle); border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.65rem; border-radius: var(--radius-xs); font-size: 0.78rem; color: var(--accent-emerald);">
+          ✓ Collision Safe: No files will be overwritten or deleted. Any conflicting destination names receive an automatic safe index (e.g. file_safe_1.txt).
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('organize-modal')">Cancel</button>
+        <button class="btn btn-success btn-sm" id="btn-confirm-organize-apply">Approve & Execute Moves</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal for Renaming -->
+  <div class="modal-backdrop" id="renamer-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span style="font-size: 1rem; font-weight: 700; color: var(--accent-purple); display: flex; align-items: center; gap: 0.4rem;">
+          <i data-feather="tag"></i> Confirm Safe Renaming
+        </span>
+        <button class="icon-btn" onclick="closeModal('renamer-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; margin-bottom: 0.75rem;">
+          You are about to safely rename <strong id="modal-rename-count" style="color: var(--accent-purple);">0</strong> files in:
+        </p>
+        <div id="modal-renamer-folder" style="background: var(--bg-input); padding: 0.65rem; border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 0.8rem; margin-bottom: 0.85rem; word-break: break-all;"></div>
+        <div style="background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.2); padding: 0.65rem; border-radius: var(--radius-xs); font-size: 0.78rem; color: #d8b4fe;">
+          ✓ Non-Destructive: Original extensions and file contents are preserved.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('renamer-modal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="btn-confirm-renamer-apply">Apply Selected Renames</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

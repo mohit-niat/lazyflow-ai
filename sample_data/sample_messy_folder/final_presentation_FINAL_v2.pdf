@@ -1,0 +1,57 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 420 >>
+stream
+BT
+/F1 16 Tf
+50 720 Td
+(LazyFlow AI - Project Strategy & Hackathon Roadmap) Tj
+0 -35 Td
+/F1 11 Tf
+(Executive Summary:) Tj
+0 -20 Td
+(LazyFlow AI brings private, on-device intelligence to everyday digital workflows.) Tj
+0 -20 Td
+(Key Findings & Objectives:) Tj
+0 -20 Td
+(- 87 percent of knowledge workers waste 3 hours weekly searching for files.) Tj
+0 -20 Td
+(- Cloud AI file organizers pose serious privacy and leak risks.) Tj
+0 -20 Td
+(- By running Gemma 3 locally with Ollama, LazyFlow operates with zero cloud leaks.) Tj
+0 -30 Td
+(Action Items and Deadlines:) Tj
+0 -20 Td
+(- Finalize UI animations by Thursday 6:00 PM - Alex) Tj
+0 -20 Td
+(- Run benchmark tests on Gemma 3 1B vs 4B by October 30 - Sarah) Tj
+0 -20 Td
+(- Submit hackathon demo video before Monday morning 9:00 AM - Entire Team) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000244 00000 n 
+0000000720 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+790
+%%EOF
