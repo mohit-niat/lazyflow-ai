@@ -1,144 +1,250 @@
 # 🌊 LazyFlow AI
 
-> **Your 100% Private, On-Device AI File Organizer & Productivity Suite**  
-> Powered by **FastAPI** and local **Google Gemma 3** through **Ollama**.
+> **Your Local AI-Powered File Organizer & Productivity Suite**  
+> Powered by **FastAPI**, **Ollama**, and the local **Gemma 3** model.
 
 ---
 
 ## 🌟 What is LazyFlow AI?
 
-Modern digital work is filled with friction: chaotic downloads folders, messy filenames like `final_v2_FINAL(1).pdf`, unread 40-page PDF reports, and endless emails hiding urgent deadlines.
+Modern digital work is filled with friction: chaotic downloads folders, messy filenames like `final_v2_FINAL(1).pdf`, lengthy PDF reports, and endless meeting notes hiding important tasks.
 
-Existing AI productivity tools send your personal files and sensitive work documents to third-party cloud servers. **LazyFlow AI** solves this with a privacy-first, on-device architecture:
+**LazyFlow AI** is a local-first productivity application designed to simplify everyday digital workflows using locally running AI models.
 
-- 🔒 **Zero Cloud Leaks**: All processing and AI inference runs 100% locally on your computer via **Ollama** and **Gemma 3**.
-- 🛡️ **Guaranteed File Safety**: Automatic deletion is disabled in code. No file is ever moved or renamed without your explicit review and confirmation.
-- ⚡ **Lightning Fast & Lightweight**: Zero external build chains required; starts in 1 click.
+Instead of switching between multiple tools, LazyFlow AI brings file organization, document summarization, task extraction, and other productivity utilities together in one dashboard.
+
+Its AI functionality uses **Ollama and Gemma 3** to process supported tasks locally on your computer.
+
+### Why LazyFlow AI?
+
+- 🔒 **Local AI Processing:** AI inference is designed to run locally through Ollama.
+- 🛡️ **Safer File Operations:** File movements and renaming include preview and approval workflows.
+- ⚡ **All-in-One Dashboard:** Multiple productivity utilities in one application.
+- 🧠 **AI-Powered Assistance:** Uses a locally running language model for supported productivity tasks.
 
 ---
 
 ## 🎯 Core Features
 
 ### 1. 📁 Safe File Organizer
-- **Smart Categorization**: Scans any folder you choose and groups files into intuitive categories (*Documents, Spreadsheets & Data, Images, Code, Audio/Video, Archives*).
-- **Mandatory Preview Mode**: Simulates folder restructuring first so you see exactly what will move.
-- **Collision Protection**: If a file already exists at the destination, LazyFlow automatically gives it a safe unique index (e.g., `report_safe_1.pdf`) so nothing is ever overwritten.
+
+- **Smart Categorization:** Scans selected folders and groups files into categories such as Documents, Spreadsheets, Images, Code, Audio/Video, and Archives.
+- **Preview Mode:** Shows proposed folder restructuring before applying changes.
+- **Collision Protection:** If a file already exists at the destination, LazyFlow assigns a safe unique filename instead of overwriting it.
+- **User Approval:** Review proposed file movements before applying them.
 
 ### 2. 📄 Local PDF Summarizer & Interactive Q&A
-- **Instant Document Digest**: Extracts text locally with `pypdf` and uses Gemma 3 to produce:
-  - 📌 **Executive Overview**
-  - 🔑 **Key Takeaways & Findings**
-  - 📊 **Notable Figures & Data**
-  - ⚡ **Action Items & Next Steps**
-- **Document Chat**: Ask follow-up questions directly against your PDF (*e.g., "What was the budget for Q3?"*).
+
+- **Document Summarization:** Extracts PDF text locally using `pypdf` and generates structured summaries using Gemma 3.
+- **Structured Insights:** Summaries can include:
+  - 📌 Executive Overview
+  - 🔑 Key Takeaways & Findings
+  - 📊 Notable Figures & Data
+  - ⚡ Action Items & Next Steps
+- **Document Chat:** Ask follow-up questions about the uploaded PDF using its extracted content.
 
 ### 3. ⏱️ Task & Deadline Extractor
+
 - Paste unstructured meeting notes, emails, or project briefs.
-- Gemma 3 automatically parses:
-  - Action items & deliverables
-  - Explicit or inferred deadlines (*"Friday EOD", "Tomorrow 3 PM"*)
-  - Priority levels (*High, Medium, Low*)
-  - Assignees / owners
-- Features an interactive checklist, one-click **Markdown copy**, and **CSV export**.
+- Uses Gemma 3 to identify actionable tasks and relevant details.
+- Extracts available information such as:
+  - Action items and deliverables
+  - Deadlines
+  - Priority levels
+  - Assignees or owners
+- Includes an interactive checklist, Markdown copying, and CSV export.
 
 ### 4. 🏷️ Smart Renamer & Folder Structurer
-- **Cleans Messy Filenames**: Strips duplicate `Copy of`, `(1)`, `final_FINAL_v2`, and random URL symbols (`%20`).
-- **Standardized Naming Schemes**: Choose between `snake_case`, `kebab-case`, `date_prefixed` (`YYYY-MM-DD_name`), or `Title_Case`.
-- **Folder Architecture Recommendations**: Gemma 3 analyzes your collection of files and advises on how best to structure your folders.
-- **Side-by-Side Diff Table**: Review and edit proposed names before applying.
+
+- **Cleans Messy Filenames:** Improves filenames containing duplicate copy labels, version numbers, and unnecessary symbols.
+- **Standardized Naming Schemes:** Supports:
+  - `snake_case`
+  - `kebab_case`
+  - `date_prefixed`
+  - `title_case`
+- **Folder Structure Recommendations:** Provides suggestions for organizing file collections.
+- **Side-by-Side Preview:** Review and edit suggested filenames before applying changes.
 
 ### 5. 💬 Local AI Assistant
-- Built-in chat interface with your local Gemma 3 model for productivity assistance, writing tips, or file taxonomy design.
+
+- Built-in chat interface powered by your locally running Gemma 3 model.
+- Helps with productivity-related questions, writing assistance, and general tasks.
+
+### 6. 🔎 Additional Productivity Tools
+
+- Meeting Notes Analysis
+- File Search
+- Automation Rules
+- Activity History
+- Analytics Dashboard
 
 ---
 
-## 🛡️ Safety Guardrails
+## 🛡️ Safety & Privacy
 
-| Rule | Enforcement in LazyFlow AI |
+LazyFlow AI includes several safeguards for local file operations.
+
+| Safety Feature | Implementation |
 |---|---|
-| **Never Delete Files** | Deletion is permanently disabled in the backend codebase. |
-| **No Unapproved Operations** | Moving or renaming requires explicit review and clicking "Approve". |
-| **Zero Overwrites** | Collision detection assigns safe unique names if conflicts exist. |
-| **Restricted Folder Access** | Only accesses paths explicitly provided by you. Drive root & Windows directories are blocked. |
-| **100% Offline AI** | All inference is handled by local Ollama (`http://127.0.0.1:11434`). No network data transmission. |
+| File Deletion | No automatic file deletion functionality is provided by the File Organizer. |
+| User Approval | File movements and renaming use preview-and-approval workflows. |
+| Collision Protection | Existing destination files are protected through unique filename handling. |
+| Folder Validation | Selected folders are validated, with protections against certain restricted system paths. |
+| Local AI Inference | AI requests are sent to the local Ollama service. |
+
+**Important privacy notes:**
+
+- AI inference is designed to run locally through Ollama at `http://127.0.0.1:11434`.
+- The frontend currently uses external CDN resources for some libraries. An internet connection may therefore be needed to load those resources.
+- Local AI processing does not mean the entire application is completely disconnected from the internet.
+- The application is intended for local use. Additional security hardening is recommended before exposing it to other computers or the public internet.
+
+Always keep backups of important files before performing file operations.
 
 ---
 
 ## 🚀 Quick Start (Beginner Friendly)
 
 ### 1. Prerequisites
-- **Python**: 3.9 or higher (tested on Python 3.15).
-- **Ollama**: Installed with Gemma 3:
-  ```bash
-  ollama run gemma3:1b
-  ```
-  *(Or `ollama run gemma3:latest` for deeper reasoning)*
+
+- **Python:** Python 3.9 or higher. Developed and tested in the current development environment using Python 3.15.1.
+- **Ollama:** Installed on your computer.
+- **Gemma 3:** Downloaded through Ollama.
+
+Download the model using:
+
+```bash
+ollama pull gemma3:1b
+```
 
 ### 2. Install Python Dependencies
-Open your terminal in the `lazyflow-ai` folder and run:
+
+Open your terminal inside the `lazyflow-ai` project folder and run:
+
 ```bash
 pip install -r requirements.txt
 ```
 
 ### 3. Launch LazyFlow AI
-Run the 1-click startup script:
+
+Run:
+
 ```bash
 python run.py
 ```
-LazyFlow AI will verify Ollama, check for Gemma 3, and automatically open your web browser at:
-👉 **`http://127.0.0.1:8000`**
+
+The application starts its local server.
+
+Open your browser and visit:
+
+👉 **http://127.0.0.1:8000**
+
+Make sure Ollama is running when using AI-powered features.
 
 ---
 
 ## 🧪 Testing with Sample Files
 
-LazyFlow AI comes with preloaded test data so you can try all features instantly:
-- In the **File Organizer** or **Smart Renamer** tab, click **"Try Sample Folder"** to load `sample_data/sample_messy_folder`.
-- In the **PDF Summarizer** tab, click **"Try Sample Roadmap PDF"** to test document analysis.
-- In the **Task Extractor** tab, click **"Load Sample Meeting Notes"** to extract action items.
+LazyFlow AI includes sample data to help explore its functionality.
 
-To run the automated unit and integration tests:
+- **File Organizer / Smart Renamer:** Try the sample folder at `sample_data/sample_messy_folder`.
+- **PDF Summarizer:** Try `sample_data/sample_project_roadmap.pdf`.
+- **Task Extractor:** Try `sample_data/sample_meeting_notes.txt`.
+
+### Running Automated Tests
+
+Run the test suite using:
+
 ```bash
-python -m unittest discover -s tests
+python -m pytest tests/
 ```
-*(All 13 tests should pass in under 2 seconds!)*
+
+**Latest reported test results during development:**
+
+- Total tests: 60
+- Passed: 56
+- Skipped: 4
+- Failed: 0
+
+Some tests are skipped because Windows symlink permissions are unavailable or optional live Ollama integration testing is not enabled.
+
+Test results may vary depending on your environment.
 
 ---
 
 ## 📂 Project Architecture
 
-```
+```text
 lazyflow-ai/
+│
 ├── backend/
 │   ├── app.py                 # FastAPI REST API & static file hosting
 │   ├── config.py              # Configuration & safety settings
-│   ├── file_organizer.py      # Folder scanner, preview, safe file moves
+│   ├── file_organizer.py      # Folder scanning and safe file movements
 │   ├── ollama_client.py       # Local Ollama & Gemma 3 client
-│   ├── pdf_summarizer.py      # Local PDF extraction & structured summary
-│   ├── smart_namer.py         # Naming cleaner & folder layout recommender
-│   └── task_extractor.py      # Unstructured text to tasks & deadlines parser
+│   ├── pdf_summarizer.py      # PDF extraction and summarization
+│   ├── smart_namer.py         # Filename cleaning and suggestions
+│   └── task_extractor.py      # Text-to-task extraction
+│
 ├── frontend/
 │   ├── css/
-│   │   └── styles.css         # Modern dark glassmorphic styling
+│   │   └── styles.css         # Application styling
 │   ├── js/
-│   │   └── app.js             # Interactive controller & API communication
-│   └── index.html             # Clean responsive dashboard
+│   │   └── app.js             # Frontend interactions and API communication
+│   └── index.html             # Main dashboard
+│
 ├── sample_data/
-│   ├── sample_messy_folder/   # Test files with messy names
+│   ├── sample_messy_folder/
 │   ├── sample_meeting_notes.txt
 │   └── sample_project_roadmap.pdf
+│
 ├── tests/
-│   ├── test_core.py           # Safety, organizer, and naming unit tests
-│   └── test_api.py            # FastAPI REST endpoints integration tests
+│   ├── test_core.py           # Core functionality and safety tests
+│   └── test_api.py            # API tests
+│
 ├── requirements.txt           # Python dependencies
-├── run.py                     # 1-click launch script
+├── run.py                     # Application startup script
 └── README.md                  # Project documentation
 ```
 
 ---
 
-## 🏆 Hackathon Notes
-LazyFlow AI was built as an open-source local productivity application demonstrating:
-- Practical on-device AI for knowledge workers.
-- Zero-cloud data sovereignty.
-- Deterministic safety guardrails combined with generative intelligence.
+## 🚧 Future Improvements
+
+- Improve semantic search capabilities.
+- Introduce more advanced automation workflows.
+- Improve document retrieval and contextual question answering.
+- Expand automated testing and security protections.
+- Improve offline asset availability and user experience.
+
+---
+
+## 🏆 Project Background
+
+LazyFlow AI was developed as an open-source local productivity application to explore how locally running AI models can simplify everyday digital workflows.
+
+The project demonstrates practical experience with:
+
+- Python programming
+- Backend development using FastAPI
+- REST API integration
+- Frontend development using HTML, CSS, and JavaScript
+- Local AI model integration using Ollama
+- File handling and validation
+- Automated testing
+
+It is also part of my learning journey in Artificial Intelligence and Computer Science.
+
+---
+
+## 👨‍💻 Author
+
+**Mohit Soni**
+
+First-Year B.Tech Computer Science and Engineering (AI) Student.
+
+GitHub: [@mohit-niat](https://github.com/mohit-niat)
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
