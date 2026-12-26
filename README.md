@@ -24,6 +24,24 @@ Its AI functionality uses **Ollama and Gemma 3** to process supported tasks loca
 
 ---
 
+## 📸 Application Preview
+
+### Dashboard
+![LazyFlow AI Dashboard](screenshots/dashboard.png)
+
+### File Organizer
+![File Organizer](screenshots/file-organizer.png)
+
+### Smart Renamer
+![Smart Renamer](screenshots/smart-renamer.png)
+
+### PDF Intelligence
+![PDF Intelligence](screenshots/pdf-intelligence.png)
+
+### Task Manager
+![Task Manager](screenshots/task-manager.png)
+
+
 ## 🎯 Core Features
 
 ### 1. 📁 Safe File Organizer
